@@ -84,15 +84,19 @@ tonemap=tonemap=hable:desat=0,zscale=t=bt709:m=bt709:r=tv,format=yuv420p";
 /// GPU przez OpenCL (NVIDIA / Intel): klatki z pamięci → karta → z powrotem (koder NVENC bierze z pamięci).
 pub(crate) const TONEMAP_OPENCL: &str = "format=p010le,hwupload,tonemap_opencl=tonemap=hable:desat=0:\
 t=bt709:m=bt709:p=bt709:r=tv:format=nv12,hwdownload,format=nv12";
-/// libplacebo (Vulkan): mapowanie tonów jak w mpv (gpu-next) — krzywa „auto” (spline), mapowanie gamy
-/// perceptualne, wykrywanie szczytowej jasności, odzyskiwanie kontrastu, RPU Dolby Vision i HDR10+
-/// z klatek źródła, dithering przy przejściu do 8 bitów. Przy skalowaniu do 1080p zmniejsza też obraz
+/// libplacebo (Vulkan): mapowanie tonów jak domyślne mpv (gpu-next, bez profilu high-quality) — krzywa
+/// „auto” (spline), mapowanie gamy perceptualne, RPU Dolby Vision i HDR10+ z klatek źródła, dithering przy
+/// przejściu do 8 bitów. Wykrywanie szczytowej jasności jak w mpv: prawdziwy szczyt kadru (percentile=100;
+/// domyślne 99.995 filtra FFmpeg zaniża szczyt i rozjaśnia obraz o ~0,5 EV względem mpv), wygładzanie
+/// 20 klatek, progi zmiany sceny 1/3 (wartości jawnie, choć FFmpeg 9 ma je domyślnie); bez odzyskiwania
+/// kontrastu (mpv włącza je tylko w profilu high-quality). Przy skalowaniu do 1080p zmniejsza też obraz
 /// (EWA Lanczos) — w jednym przejściu na karcie. Klatki z pamięci i do pamięci (koder bierze z RAM).
 pub(crate) fn tonemap_placebo(scale: Option<&Scale>, format: &str) -> String {
     let size = scale.map(|s| format!("w={}:h={}:downscaler=ewa_lanczos:", s.dst.0, s.dst.1)).unwrap_or_default();
     format!(
         "libplacebo={size}format={format}:colorspace=bt709:color_primaries=bt709:color_trc=bt709:range=tv:\
-tonemapping=auto:gamut_mode=perceptual:peak_detect=1:contrast_recovery=0.3:apply_dolbyvision=1:dithering=blue"
+tonemapping=auto:gamut_mode=perceptual:peak_detect=1:percentile=100:smoothing_period=20:\
+scene_threshold_low=1:scene_threshold_high=3:contrast_recovery=0:apply_dolbyvision=1:dithering=blue"
     )
 }
 
