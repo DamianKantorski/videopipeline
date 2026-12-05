@@ -23,7 +23,9 @@ LIBVPL_REF="${LIBVPL_REF:-latest}"
 ZIMG_REF="${ZIMG_REF:-latest}"
 OPENCL_REF="${OPENCL_REF:-latest}"
 # libplacebo (mapowanie tonów jak w mpv, przez Vulkan): nagłówki Vulkan, glslang (kompilator shaderów).
-VULKAN_HEADERS_REF="${VULKAN_HEADERS_REF:-latest}"
+# Przypięte: Vulkan-Headers 1.4.370 usunęły VK_KHR_portability_subset, którego używa FFmpeg 9.0
+# (hwcontext_vulkan.c) — „latest” psuje kompilację. Podnieść, gdy FFmpeg się dostosuje.
+VULKAN_HEADERS_REF="${VULKAN_HEADERS_REF:-1.4.369}"
 GLSLANG_REF="${GLSLANG_REF:-latest}"
 LIBPLACEBO_REF="${LIBPLACEBO_REF:-latest}"
 MEDIAINFO_VERSION="${MEDIAINFO_VERSION:-latest}"
